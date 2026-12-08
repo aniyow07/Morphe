@@ -93,8 +93,8 @@ fn get_file_text(state: State<AppState>, path: String) -> CmdResult<Option<Strin
 }
 
 #[tauri::command]
-fn list_dir(state: State<AppState>, path: String) -> CmdResult<Vec<git::DirEntry>> {
-    with_session(&state, |s| git::list_dir(&s.repo()?, &path))
+fn list_dir(state: State<AppState>, path: String, show_ignored: bool) -> CmdResult<Vec<git::DirEntry>> {
+    with_session(&state, |s| git::list_dir(&s.repo()?, &path, show_ignored))
 }
 
 #[tauri::command]

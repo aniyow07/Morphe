@@ -64,6 +64,8 @@ export interface Change {
 export interface DirEntry {
   name: string;
   dir: boolean;
+  /** Matched by .gitignore (only listed when ignored files are shown). */
+  ignored?: boolean;
 }
 
 export interface Branch {
@@ -105,7 +107,7 @@ export const api = {
   recentRepos: () => invoke<Recent[]>("recent_repos"),
   forgetRecent: (path: string) => invoke<void>("forget_recent", { path }),
   launchPath: () => invoke<string | null>("launch_path"),
-  listDir: (path: string) => invoke<DirEntry[]>("list_dir", { path }),
+  listDir: (path: string, showIgnored: boolean) => invoke<DirEntry[]>("list_dir", { path, showIgnored }),
   /** A folder of the repository as of a commit. */
   listCommitDir: (id: string, path: string) => invoke<DirEntry[]>("list_commit_dir", { id, path }),
   listBranches: () => invoke<Branch[]>("list_branches"),

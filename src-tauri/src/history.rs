@@ -226,7 +226,7 @@ pub fn list_tree_dir(repo: &Repository, id: &str, rel: &str) -> Result<Vec<git::
         .iter()
         // Submodules (commits) have no content here; skip them like the diff does.
         .filter(|e| e.kind() != Some(git2::ObjectType::Commit))
-        .map(|e| git::DirEntry { name: e.name().unwrap_or_default().to_string(), dir: e.kind() == Some(git2::ObjectType::Tree) })
+        .map(|e| git::DirEntry { name: e.name().unwrap_or_default().to_string(), dir: e.kind() == Some(git2::ObjectType::Tree), ignored: false })
         .collect();
     out.sort_by(|a, b| b.dir.cmp(&a.dir).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
     Ok(out)

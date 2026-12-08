@@ -439,11 +439,16 @@ pub(crate) fn text_of(bytes: Vec<u8>) -> Option<String> {
 pub struct DirEntry {
     pub name: String,
     pub dir: bool,
+    /// Matched by .gitignore and not tracked; only listed when asked for.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub ignored: bool,
 }
 
 /// One working-tree directory's entries for the "All files" tree: folders first, then files,
-/// without `.git` and without ignored paths (unless git tracks them anyway).
-pub fn list_dir(repo: &Repository, rel: &str) -> Result<Vec<DirEntry>, git2::Error> {
+/// without `.git`. Ignored paths (that git doesn't track anyway) are left out unless
+/// `show_ignored`, then marked. Only this one level is read, so a huge ignored folder like
+/// node_modules costs nothing until it's expanded.
+pub fn list_dir(repo: &Repository, rel: &str, show_ignored: bool) -> Result<Vec<DirEntry>, git2::Error> {
     let workdir = repo.workdir().ok_or_else(|| git2::Error::from_str("bare repository"))?;
     let index = repo.index()?;
     let read = std::fs::read_dir(workdir.join(rel)).map_err(|e| git2::Error::from_str(&e.to_string()))?;
@@ -465,8 +470,9 @@ pub fn list_dir(repo: &Repository, rel: &str) -> Result<Vec<DirEntry>, git2::Err
                 index.get_path(Path::new(&path), 0).is_some()
             }
         };
-        if !ignored || tracked() {
-            out.push(DirEntry { name, dir });
+        let ignored = ignored && !tracked();
+        if !ignored || show_ignored {
+            out.push(DirEntry { name, dir, ignored });
         }
     }
     out.sort_by(|a, b| b.dir.cmp(&a.dir).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
