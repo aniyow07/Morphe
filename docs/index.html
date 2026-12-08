@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morphe: watch your agent's changes land</title>
-<meta name="description" content="Morphe is a fast, read-only desktop viewer that shows your git working-tree diff live, beside Claude Code. Free and open source for Windows, macOS and Linux.">
+<meta name="description" content="Morphe is a fast, read-only desktop viewer that shows your git working-tree diff live, beside any coding agent. Free and open source for Windows, macOS and Linux.">
 <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
@@ -31,7 +31,7 @@
 
 <header class="hero" id="top">
   <h1>Watch your agent's changes land.</h1>
-  <p class="lede">Morphe is a live, read-only diff of your repo. Keep it next to Claude Code and see every edit the moment it's written, file by file and line by line.</p>
+  <p class="lede">Morphe is a live, read-only diff of your repo. Keep it next to your coding agent, whether that's Claude Code, Codex, Cursor or Aider, and see every edit the moment it's written, file by file and line by line.</p>
   <div class="ctas">
     <a class="btn pri" href="https://github.com/aniyow07/Morphe/releases/latest"><i class="ph ph-download-simple" aria-hidden="true"></i>Download Morphe</a>
     <a class="btn" href="https://github.com/aniyow07/Morphe"><i class="ph ph-github-logo" aria-hidden="true"></i>Star on GitHub</a>
@@ -40,7 +40,7 @@
 
   <div class="player" id="player">
     <div class="screen">
-      <div class="term" aria-label="Agent terminal"><div class="hd"><i></i><i></i><i></i>&nbsp;claude ~/Morphe</div><div id="tl"></div></div>
+      <div class="term" aria-label="Agent terminal"><div class="hd"><i></i><i></i><i></i>&nbsp;agent ~/Morphe</div><div id="tl"></div></div>
       <div class="app" aria-label="Morphe window">
         <div class="tb"><img class="tbl" src="assets/logo.svg" alt=""><span class="live" id="live"></span><b>Morphe</b><span class="chip">main</span><span class="st" id="sf">0 files</span><span class="st" id="sc"></span></div>
         <div class="ab">
@@ -74,7 +74,7 @@
   <div class="steps">
     <div class="step"><h3>Download</h3><p>Grab the installer for your system from the latest GitHub release.</p></div>
     <div class="step"><h3>Open a repo</h3><p>Pick any folder with a <code>.git</code> inside. Morphe shows its changes against HEAD right away.</p></div>
-    <div class="step"><h3>Start your agent</h3><p>Run Claude Code in the same repo and put Morphe beside it. Every edit shows up as it lands.</p></div>
+    <div class="step"><h3>Start your agent</h3><p>Start Claude Code, Codex, Cursor or any agent in the same repo and put Morphe beside it. Manual edits show up too.</p></div>
   </div>
 </section>
 
