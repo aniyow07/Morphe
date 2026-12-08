@@ -1,71 +1,42 @@
-<p align="center">
-  <img src="src-tauri/icons/128x128@2x.png" width="112" height="112" alt="Morphe icon">
-</p>
+<img src="src-tauri/icons/128x128@2x.png" width="80" height="80" alt="">
 
-<h1 align="center">Morphe</h1>
+# Morphe
 
-<p align="center">
-  <b>A live, read-only view of what's changing in your git repository.</b><br>
-  Keep it open beside your editor, or beside an agent like Claude Code, and watch every edit land as a diff.
-</p>
+Morphe shows the diff between your working tree and `HEAD`, and updates it every time a file is saved. It's read-only: it never stages, commits or writes to the repository. It's meant to sit next to your editor, or next to a coding agent, so you can see each edit as it happens.
 
-<p align="center">
-  Tauri 2 · Rust + libgit2 · plain TypeScript · Windows, macOS, Linux
-</p>
+Built with Tauri 2, Rust and libgit2, and plain TypeScript. Runs on Windows, macOS and Linux.
 
----
+## Features
 
-## What it does
+**Changes**
+- Staged, unstaged and untracked files, with renames. Each file shows its status, `+`/`−` counts and whether it's staged.
+- Updates on save from a file watcher (no polling). Files that just changed flash briefly. **Follow latest edit** opens each file as it changes.
+- **Compare with** a branch to see everything since you branched off it, committed or not.
 
-**Watch changes as they happen**
+**Diffs**
+- Unified or side by side, with syntax and word-level highlighting. Drag the middle line to resize the sides.
+- Unchanged runs collapse, labelled with the function or heading they're in.
+- Markdown preview, find in file, ignore whitespace, line wrap.
+- A change map beside the scrollbar; `N` and `P` step through changes.
+- Click a line number (Shift-click for a range) to copy a `@path#L10-20` reference, copy the code, or open it in VS Code, Cursor or Zed.
 
-- Shows everything that differs from `HEAD`: staged, unstaged and untracked files, with renames.
-- Updates the moment a file is saved. There's no polling, and changed files flash briefly so you can see what just moved.
-- **Follow latest edit** jumps to each file as it changes.
-- **Compare with** another branch to see everything since your branch split off, committed and uncommitted.
+**Review**
+- Mark files **Viewed**. The mark clears if the file changes again. **Hide viewed** leaves only what's left to look at, and the title bar counts it.
 
-**Read diffs comfortably**
+**History**
+- Commits on any local branch, grouped by day. Open one to see its files and diffs.
+- **All files** shows the repository as a folder tree, for the working tree or any commit. A second button also lists gitignored files, dimmed. Ignored folders like `node_modules` aren't read until you expand them.
 
-- Unified or side-by-side view, with word-level highlights and syntax highlighting.
-- Collapsed "N unchanged lines" sections, each labelled with the function or heading it sits in.
-- A rendered preview for Markdown files.
-- Find in the open file, an ignore-whitespace setting, and a line-wrap toggle.
-- Open any file in VS Code, Cursor or Zed, or double-click a line to jump straight to it. The editor opens the whole repository, then the file at that line.
-- In side-by-side view, drag the middle line to give one side more room (double-click resets it).
-- A change map beside the scrollbar shows where the additions and removals sit in the file. Click it to jump, or step through changes with `N` and `P`.
-- Click a line number (Shift-click for a range) to copy a `@path#L10-20` reference for Claude Code, copy the code, or open that line in your editor.
+**Terminal**
+- ``Ctrl+` `` opens a terminal panel running PowerShell (or your login shell on macOS and Linux) in the repository folder.
+- Open more with ``Ctrl+Shift+` ``, split side by side with `Ctrl+Shift+5`, and switch from the list on the right, where you can also rename or close them.
 
-**Keep track of what you've reviewed**
-
-- Tick files as **Viewed**. A tick resets when the file changes again, and **Hide viewed** clears the list down to what's left.
-- Each file shows its status (M, A, D, U, R, T), a file type icon, `+`/`−` counts and a staged badge.
-- A progress ring in the title bar counts what's left. `U` moves to the next file you haven't viewed, and the command palette can mark everything viewed or clear the marks.
-
-**Do anything from the keyboard**
-
-- `Ctrl+Shift+P` opens a command palette with every action; `Ctrl+P` jumps to a file.
-- ``Ctrl+` `` opens a terminal under the diff, running your shell (PowerShell on Windows) in the repository folder.
-
-**Look back through history**
-
-- Browse any local branch's commits, grouped by day on a timeline and loaded 100 at a time.
-- Open a commit to see its files and diffs, step to newer or older commits, and fold the details away.
-- **All files** shows the whole repository as a folder tree, for your working tree or as it was at any commit, with changed files marked in their status color.
-
-**Make it yours**
-
-- Eight themes: Graphite, Midnight, Ember, Forest and High contrast (dark), and Paper, Sand and Mist (light). Choose one of each, then follow the OS or pick a mode.
-- You can also set the diff text size, tab width, row density and reduced motion, and choose to reopen your last repository on launch.
+**Settings**
+- Eight themes (five dark, three light), following the OS or fixed. Diff text size, tab width, row density, reduced motion, reopen last repository.
 
 ## Install
 
-Build the installer (see [Building](#building)), then run:
-
-```
-src-tauri\target\release\bundle\nsis\Morphe_0.1.0_x64-setup.exe
-```
-
-The same folder has an `.msi` too. On macOS and Linux, `npm run tauri build` produces a `.dmg` or `.app`, or a `.deb` or `.AppImage`.
+There are no prebuilt releases yet. Build it (see below), then run the installer from `src-tauri/target/release/bundle/` (`.exe` or `.msi` on Windows, `.dmg` on macOS, `.deb` or `.AppImage` on Linux).
 
 Open a repository from the start screen, or pass a path: `morphe C:\path\to\repo`. Any folder inside a repository works.
 
@@ -75,128 +46,83 @@ Open a repository from the start screen, or pass a path: `morphe C:\path\to\repo
 |---|---|
 | `J` / `K` | Next / previous file |
 | `Shift+J` / `Shift+K` | Next / previous commit, in History |
-| `N` / `P` | Next / previous change in the open file |
-| `V` | Mark the selected file viewed |
-| `U` | Next file you haven't viewed |
-| `C` | Copy the file path, or a reference to the selected lines |
-| `O` | Open the file in your editor |
-| `S` / `W` | Side by side / wrap long lines |
+| `N` / `P` | Next / previous change in the file |
+| `V` | Mark the file viewed |
+| `U` | Next file not viewed |
+| `C` | Copy the path, or a reference to the selected lines |
+| `O` | Open in your editor |
+| `S` / `W` | Side by side / wrap lines |
 | `E` | Show all unchanged lines |
-| `Ctrl+Shift+P` | Run a command |
-| `Ctrl+=` / `Ctrl+-` | Larger / smaller diff text |
-| `?` | Keyboard shortcuts |
 | `/` | Filter files (`Esc` clears) |
-| `Ctrl+P` / `⌘P` | Jump to a file |
-| `Ctrl+F` / `⌘F` | Find in the open file (`Enter` / `Shift+Enter` for next / previous) |
-| `Ctrl+,` / `⌘,` | Settings |
+| `Ctrl+P` | Jump to a file |
+| `Ctrl+Shift+P` | Run a command |
+| `Ctrl+F` | Find in the file |
+| `Ctrl+=` / `Ctrl+-` | Larger / smaller diff text |
 | ``Ctrl+` `` | Show or hide the terminal |
-| `Esc` | Back from a commit to the commit list |
+| ``Ctrl+Shift+` `` / `Ctrl+Shift+5` | New terminal / split terminal |
+| `Ctrl+PageUp` / `Ctrl+PageDown` | Previous / next terminal |
+| `Ctrl+,` | Settings |
+| `?` | All shortcuts |
+
+On macOS, use `⌘` for `Ctrl` except in the terminal shortcuts.
 
 ## Building
 
-Prerequisites: Rust (stable, 1.85+), Node 20+, and the
-[Tauri 2 system dependencies](https://tauri.app/start/prerequisites/) for your OS
-(WebView2 on Windows, Xcode command-line tools on macOS, webkit2gtk 4.1 on Linux).
+You need Rust 1.85+, Node 20+, and the [Tauri 2 prerequisites](https://tauri.app/start/prerequisites/) for your OS.
 
 ```bash
 npm install
 npm run tauri dev                      # run with hot reload
-npm run tauri dev -- -- C:\path\repo   # open a repository straight away
-npm run tauri build                    # release build + installers in src-tauri/target/release/bundle
+npm run tauri dev -- -- C:\path\repo   # open a repository on start
+npm run tauri build                    # release build and installers
+cd src-tauri && cargo test             # tests
 ```
 
-Tests:
-
-```bash
-cd src-tauri && cargo test
-```
-
-The app icon's source is `src-tauri/icons/icon-source.svg`. To regenerate every size from it,
-export it to a 1024×1024 PNG and run `npx tauri icon <that png>`.
+The icon source is `src-tauri/icons/icon-source.svg`. Export it to a 1024×1024 PNG and run `npx tauri icon <png>` to regenerate the sizes.
 
 ## How it works
 
 ```
 src-tauri/src/
-  git.rs      status + per-file diffs against HEAD (libgit2), word-level emphasis (similar)
-  session.rs  the open repo: cached results, path-limited and full rescans, change sets
-  history.rs  branches, the paged commit log, one commit's files and diffs
-  watch.rs    notify + 150 ms debounce, classifies events, drops ignored paths
-  store.rs    app-data JSON: recent repos, viewed marks per repo
-  lib.rs      Tauri commands and events
+  git.rs       status and per-file diffs (libgit2), word-level emphasis
+  session.rs   the open repository: cached results, partial and full rescans
+  history.rs   branches, paged commit log, a commit's files and diffs
+  watch.rs     file watcher, 150 ms debounce, drops ignored paths
+  terminal.rs  shells in pseudo-terminals (portable-pty)
+  store.rs     recent repositories and viewed marks, as JSON in app data
+  lib.rs       Tauri commands and events
 src/
-  main.ts     wiring, keyboard, event handling
-  state.ts    app state and derived file list
-  ui/         title bar, sidebar, history, file tree, diff view, settings, palette, welcome
-  highlight.ts, markdown.ts, theme.ts
-  styles/tokens.css   every color, size, radius and duration (base light and dark, plus each alternate theme)
+  main.ts, state.ts, ui/, styles/tokens.css
 ```
 
-**Reading the repo.** The Rust side owns all git and filesystem work through `git2` (libgit2).
-It diffs `HEAD` (or the empty tree when there are no commits, or the merge base when comparing
-with a branch) against the index, and the index against the working tree using its stat cache,
-so unchanged files cost a `stat`, not a read. Keeping the two halves gives the staged badges
-without a second walk. It applies git's own filters (so `core.autocrlf` doesn't make every file look changed),
-detects binaries, finds renames (including an unstaged delete + new file), and skips submodules.
-Morphe never shells out to `git`.
+**Scanning.** All git work is in Rust through libgit2; Morphe never runs `git`. It diffs `HEAD` against the index and the index against the working tree, so unchanged files cost a `stat` and staged state comes free. Git's filters are applied, so `core.autocrlf` doesn't make every file look changed.
 
-**Live updates.** One recursive `notify` watch on the repository (plus its parent, to notice the
-repository itself being moved or deleted), debounced at 150 ms:
+**Updates.** One recursive watch on the repository. An edited file rescans only that path. A change to the index, `HEAD` or refs triggers a full rescan, but each file's diff is only rebuilt if its blob ids, size, mtime or status changed. Index rewrites that only refresh stat data cost one index read. The frontend patches the list in place and keeps the diff scrolled to the same line.
 
-- a working-tree file changed: only those paths are rescanned (a rename's other half is included);
-- `.git/index`, `HEAD`, `refs/` or `packed-refs` changed: if `HEAD` or the index's entries
-  changed (staging, commits, branch switches), a full rescan, where each file's diff is only
-  rebuilt when its fingerprint (blob ids, size, mtime, status) changed. Index rewrites that
-  only refresh stat data, which `git status` and editors do constantly, cost one index read
-  and nothing more;
-- ignored paths are dropped using git's own rules (`status_should_ignore`, which covers nested
-  `.gitignore`, `.git/info/exclude` and the global excludes file);
-- reads that race with git writing the index retry quietly.
+**Rendering.** No framework. Diffs render in 200-line chunks, so a 20,000-line diff keeps a small DOM. Highlighting loads one grammar per language on demand and is skipped above 5,000 lines. Morphe makes no network requests; remote images in Markdown show their alt text.
 
-The backend sends a change set (`upserts`, `removed`, `branch`) as a Tauri event. The frontend
-patches the list in place, refetches the open file's diff (from the Rust cache), and keeps the
-scroll position anchored to the same source line.
+**History** walks commits newest first and resumes each page of 100 where the last stopped. A commit's file list loads first and each diff is built when you open it.
 
-**Rendering.** Plain TypeScript and DOM, no framework. Diffs render lazily in 200-line chunks
-with exact-height placeholders, so a 20,000-line diff keeps a small DOM. Syntax highlighting uses
-highlight.js core with one grammar loaded on demand per language, and is skipped for diffs over
-5,000 lines. Markdown preview uses marked + DOMPurify; remote images are replaced by their alt
-text because Morphe makes no network requests.
+**Viewed marks** are stored per repository as `path → diff hash`, so a mark stops matching when the diff changes.
 
-**History.** The log is walked newest-first by commit time (git log's default order) with a
-resumable walk, so each page of 100 continues where the last one stopped instead of starting
-over. Opening a commit diffs its tree against its first parent's (the empty tree for a root
-commit) with rename detection; file counts come up front and each file's full diff is built the
-first time you open it. The last 32 opened commits stay cached, since commits never change. When
-a branch or `HEAD` moves, the list reloads.
-
-**Viewed marks** are stored per repository in the app-data directory as `path → diff hash`. When
-the file's diff changes, the hash no longer matches and the file shows "Changed since viewed".
-
-**Speed.** `cargo run --release --example bench -- <repo>` times the scans. On a synthetic
-25,000-file repository with 60 changed files (Windows 11, NTFS):
+**Speed.** `cargo run --release --example bench -- <repo>` times the scans. On a 25,000-file repository with 60 changed files (Windows 11, NTFS):
 
 | | time |
 |---|---|
-| open + first scan | 2.5 s |
+| open and first scan | 2.5 s |
 | full rescan (after a commit or `git add`) | 2.5 s |
 | index rewritten with the same entries | 20 ms |
 | one edited file | 24 ms |
 
-The full scan is bound by walking the working tree: a plain `std::fs` walk of the same tree
-takes 1.7 s on that machine. A pandas checkout has about a tenth as many files.
+The full scan is bound by walking the tree: a plain `std::fs` walk takes 1.7 s on the same machine.
 
-**Limits.** Files over 2 MB show a notice instead of a diff. Diffs over 20,000 lines are
-truncated with a notice (the `+`/`−` counts stay exact).
+**Limits.** Files over 2 MB show a notice instead of a diff. Diffs over 20,000 lines are cut off, with exact `+`/`−` counts.
 
-## Developing the UI without a window
+## UI work without the app
 
-`src/dev/mock.ts` replaces the Rust side in a normal browser, which is handy for UI work and
-screenshots. Dump any repository to a fixture, then open the dev server with `?mock`:
+`src/dev/mock.ts` stands in for the Rust side in a browser. Dump a repository to a fixture, then open the dev server with `?mock`:
 
 ```bash
 cd src-tauri && cargo run --example dump -- C:\path\repo > ../.mock/fixture.json
 npm run dev    # then open http://localhost:1420/?mock&select=path/to/file
 ```
-
-The mock is only included in dev builds.
