@@ -378,6 +378,7 @@ function commands(): Command[] {
     repo && { label: state.mode === "changes" ? "Go to History" : "Go to Changes", run: () => setMode(state.mode === "changes" ? "history" : "changes") },
     repo && { label: "Filter files", kbd: "/", run: () => sb.focusFilter() },
     repo && { label: term.isOpen ? "Hide terminal" : "Show terminal", kbd: "Ctrl+`", run: () => term.toggle() },
+    repo && { label: "New terminal", kbd: "Ctrl+Shift+`", run: () => term.create() },
     { label: "Larger diff text", kbd: `${modKey}+=`, run: () => zoom(1) },
     { label: "Smaller diff text", kbd: `${modKey}+-`, run: () => zoom(-1) },
     { label: "Switch between light and dark", run: () => (toggleLightDark(), changed()) },
@@ -441,7 +442,7 @@ document.addEventListener("keydown", (e) => {
   if (pal.isOpen || prefsSheet.isOpen) return;
   if (e.ctrlKey && !e.altKey && !e.metaKey && e.code === "Backquote") {
     e.preventDefault();
-    if (state.screen === "repo") term.toggle();
+    if (state.screen === "repo") e.shiftKey ? term.create() : term.toggle();
     return;
   }
   // Keys typed in the terminal belong to the shell.

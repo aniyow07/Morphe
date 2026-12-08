@@ -2614,23 +2614,134 @@ kbd {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.term-note {
-  color: var(--st-m);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .term-sp {
   flex: 1;
 }
-.term-host {
+.term-body {
   flex: 1;
   min-height: 0;
-  padding: 0 0 var(--s-4) var(--s-12);
+  display: flex;
 }
-.term-host .xterm {
+.term-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.term-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.term-pane {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--s-2) 0 var(--s-4) var(--s-12);
+}
+/* With panes split, a hairline of accent marks the one that has the keyboard. */
+.term-pane.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+.term-pane .xterm {
   height: 100%;
 }
-.term-host .xterm-viewport {
+.term-pane .xterm-viewport {
   background: transparent !important;
+}
+.term-split {
+  position: relative;
+  flex: none;
+  width: 1px;
+  background: var(--border);
+  cursor: col-resize;
+}
+.term-split::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
+.term-split:hover,
+.term-split.dragging {
+  background: var(--accent);
+}
+.term-list {
+  flex: none;
+  width: 172px;
+  overflow-y: auto;
+  padding: var(--s-2) var(--s-6) var(--s-6);
+  border-left: 1px solid var(--border);
+}
+.term-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  height: 26px;
+  padding: 0 var(--s-2) 0 var(--s-6);
+  border-radius: var(--r-control);
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: default;
+}
+.term-row:hover {
+  background: var(--surface-hover);
+}
+.term-row.is-sel {
+  background: var(--surface-active);
+  color: var(--text);
+}
+.term-branch {
+  flex: none;
+  width: 8px;
+  font-family: var(--font-code);
+  color: var(--text-faint);
+}
+.term-ic {
+  display: flex;
+  color: var(--text-faint);
+}
+.term-row.is-sel .term-ic {
+  color: var(--accent-text);
+}
+.term-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.term-kill {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-control);
+  color: var(--text-faint);
+  visibility: hidden;
+}
+.term-row:hover .term-kill,
+.term-row.is-sel .term-kill {
+  visibility: visible;
+}
+.term-kill:hover {
+  background: var(--surface-hover);
+  color: var(--st-d);
+}
+.term-rename {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-badge);
+  padding: 0 var(--s-4);
+  outline: none;
 }

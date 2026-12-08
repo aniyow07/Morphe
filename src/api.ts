@@ -116,11 +116,11 @@ export const api = {
   openInEditor: (path: string, line: number | null, editor: string) => invoke<void>("open_in_editor", { path, line, editor }),
   listCommits: (branch: string | null, skip: number, limit: number) => invoke<CommitInfo[]>("list_commits", { branch, skip, limit }),
   openCommit: (id: string) => invoke<CommitChanges>("open_commit", { id }),
-  /** Start a shell in the repository folder (replacing any running one); returns its id. */
+  /** Start another shell in the repository folder; returns its id. */
   termOpen: (cols: number, rows: number) => invoke<number>("term_open", { cols, rows }),
   termWrite: (id: number, data: string) => invoke<void>("term_write", { id, data }),
   termResize: (id: number, cols: number, rows: number) => invoke<void>("term_resize", { id, cols, rows }),
-  termClose: () => invoke<void>("term_close"),
+  termClose: (id: number) => invoke<void>("term_close", { id }),
 };
 
 /** Reads that work against the working tree, or against a commit when `commit` is set. */

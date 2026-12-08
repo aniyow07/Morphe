@@ -99,6 +99,8 @@ const KEYS: [string, string][] = [
   [`${modKey}+F`, "Find in the open file (Enter / Shift+Enter for next / previous)"],
   [`${modKey}+,`, "Settings"],
   ["Ctrl+`", "Show or hide the terminal"],
+  ["Ctrl+Shift+` / Ctrl+Shift+5", "New terminal / split the terminal"],
+  ["Ctrl+PageUp / Ctrl+PageDown", "Previous / next terminal; Alt+Left / Right moves between split panes"],
   ["Esc", "Close a menu or this sheet"],
 ];
 
