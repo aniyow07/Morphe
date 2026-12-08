@@ -44,6 +44,7 @@
 **Do anything from the keyboard**
 
 - `Ctrl+Shift+P` opens a command palette with every action; `Ctrl+P` jumps to a file.
+- ``Ctrl+` `` opens a terminal under the diff, running your shell (PowerShell on Windows) in the repository folder.
 
 **Look back through history**
 
@@ -88,6 +89,7 @@ Open a repository from the start screen, or pass a path: `morphe C:\path\to\repo
 | `Ctrl+P` / `⌘P` | Jump to a file |
 | `Ctrl+F` / `⌘F` | Find in the open file (`Enter` / `Shift+Enter` for next / previous) |
 | `Ctrl+,` / `⌘,` | Settings |
+| ``Ctrl+` `` | Show or hide the terminal |
 | `Esc` | Back from a commit to the commit list |
 
 ## Building

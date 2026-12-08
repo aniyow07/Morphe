@@ -29,6 +29,10 @@ export interface Prefs {
   reopenLast: boolean;
   /** Share of the width the old side takes in side-by-side view. */
   splitRatio: number;
+  /** Height of the terminal panel, in pixels. */
+  termHeight: number;
+  /** List gitignored files in the "All files" tree, dimmed. */
+  showIgnored: boolean;
   /** Hide whitespace-only changes in Changes. */
   ignoreWs: boolean;
   /** Editor command for "Open in editor" ("code", "cursor", "zed"); "" is the OS default app. */
@@ -36,7 +40,7 @@ export interface Prefs {
 }
 
 const PREFS_KEY = "morphe.prefs";
-const defaults: Prefs = { follow: false, hideViewed: false, group: false, wrap: false, sidebarWidth: 300, mdPreview: false, split: false, theme: "system", allFiles: false, darkTheme: "graphite", lightTheme: "paper", codeSize: "m", tabWidth: 4, syntax: true, density: "default", motion: "system", reopenLast: false, ignoreWs: false, editor: "code", splitRatio: 0.5 };
+const defaults: Prefs = { follow: false, hideViewed: false, group: false, wrap: false, sidebarWidth: 300, mdPreview: false, split: false, theme: "system", allFiles: false, darkTheme: "graphite", lightTheme: "paper", codeSize: "m", tabWidth: 4, syntax: true, density: "default", motion: "system", reopenLast: false, showIgnored: false, termHeight: 260, ignoreWs: false, editor: "code", splitRatio: 0.5 };
 
 function loadPrefs(): Prefs {
   try {

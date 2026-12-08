@@ -13,7 +13,7 @@ export const tree = {
   open: new Set<string>([""]),
   entries: new Map<string, DirEntry[]>(),
   loading: new Set<string>(),
-  /** Whose listings `entries` holds: a commit id, or null for the working tree. */
+  /** Whose listings `entries` holds: a commit id, or the working tree ("work", "work+ignored"). */
   source: null as string | null,
 };
 
@@ -29,7 +29,7 @@ async function load(dir: string) {
   const src = tree.source;
   let list: DirEntry[] = [];
   try {
-    list = await (src ? api.listCommitDir(src, dir) : api.listDir(dir));
+    list = await (src!.startsWith("work") ? api.listDir(dir, src === "work+ignored") : api.listCommitDir(src!, dir));
   } catch {
     /* gone meanwhile; the next change event corrects it */
   }
@@ -99,7 +99,7 @@ let nextId = 0;
 export function treeRows(): HTMLElement[] {
   // History shows the repository as of the opened commit; switching commits starts over
   // (keeping which folders are open).
-  const src = state.mode === "history" ? shownCommit() : null;
+  const src = state.mode === "history" ? shownCommit() : state.prefs.showIgnored ? "work+ignored" : "work";
   if (src !== tree.source) {
     tree.source = src;
     tree.entries.clear();
@@ -136,6 +136,7 @@ export function treeRows(): HTMLElement[] {
       return;
     }
     const kids = new Map<string, boolean>(listed.map((e) => [e.name, e.dir]));
+    const ign = new Set(listed.filter((e) => e.ignored).map((e) => e.name));
     for (const [name, isDir] of idx.children.get(dir) ?? []) if (!kids.has(name)) kids.set(name, isDir);
     const sorted = Array.from(kids).sort(([a, ad], [b, bd]) => (ad !== bd ? (ad ? -1 : 1) : a.toLowerCase() < b.toLowerCase() ? -1 : 1));
 
@@ -144,10 +145,12 @@ export function treeRows(): HTMLElement[] {
       if (isDir) {
         const open = tree.open.has(path);
         const n = idx.counts.get(path) ?? 0;
-        row(`d:${path}`, `${open}|${n}|${depth}`, () => ({
-          cls: `trow tdir${n ? " has-changes" : ""}${open ? " open" : ""}`,
+        const ig = ign.has(name);
+        row(`d:${path}`, `${open}|${n}|${depth}|${ig}`, () => ({
+          cls: `trow tdir${n ? " has-changes" : ""}${open ? " open" : ""}${ig ? " is-ignored" : ""}`,
           html:
             `<span class="chev">${icon.chevron}</span><span class="tn">${esc(name)}</span>` +
+            (ig ? `<span class="tign" data-tip="Ignored by .gitignore">ignored</span>` : "") +
             (n ? `<span class="tcount" data-tip="${n} changed ${n === 1 ? "file" : "files"}">${fmt.format(n)}</span>` : ""),
           attrs: { "data-dir": path, role: "treeitem", "aria-expanded": String(open), style: indent(depth) },
         }));
@@ -155,9 +158,10 @@ export function treeRows(): HTMLElement[] {
       } else {
         const f = files.get(path);
         const sel = state.selected === path;
-        const sig = f ? [f.status, f.additions, f.deletions, f.kind, sel, depth].join("|") : `${sel}|${depth}`;
+        const ig = !f && ign.has(name);
+        const sig = f ? [f.status, f.additions, f.deletions, f.kind, sel, depth].join("|") : `${sel}|${depth}|${ig}`;
         row(`f:${path}`, sig, () => ({
-          cls: `row trow tfile${f ? ` changed c-${f.status}` : ""}`,
+          cls: `row trow tfile${f ? ` changed c-${f.status}` : ""}${ig ? " is-ignored" : ""}`,
           html:
             (f ? `<span class="st st-${f.status}" data-tip="${STATUS_LABEL[f.status]}">${f.status}</span>` : `<span class="st"></span>`) +
             fileIcon(name) +
@@ -168,7 +172,9 @@ export function treeRows(): HTMLElement[] {
                     ? `${f.additions ? `<span class="add">+${fmt.format(f.additions)}</span>` : ""}${f.deletions ? `<span class="del">−${fmt.format(f.deletions)}</span>` : ""}`
                     : `<span class="bin">${f.kind === "binary" ? "bin" : "large"}</span>`
                 }</span>`
-              : ""),
+              : ig
+                ? `<span class="tign" data-tip="Ignored by .gitignore">ignored</span>`
+                : ""),
           attrs: { "data-path": path, role: "treeitem", "aria-selected": String(sel), id: `t-${++nextId}`, style: indent(depth) },
         }));
       }

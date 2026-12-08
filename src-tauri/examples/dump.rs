@@ -45,7 +45,7 @@ fn main() {
     let mut dirs = serde_json::Map::new();
     let mut stack = vec![String::new()];
     while let Some(d) = stack.pop() {
-        let entries = git::list_dir(&repo, &d).unwrap_or_default();
+        let entries = git::list_dir(&repo, &d, false).unwrap_or_default();
         for e in &entries {
             let p = if d.is_empty() { e.name.clone() } else { format!("{d}/{}", e.name) };
             if e.dir {

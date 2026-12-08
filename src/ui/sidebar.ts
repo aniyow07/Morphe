@@ -60,6 +60,7 @@ export function sidebar(actions: SidebarActions) {
   };
   const toggles = [
     toggle("allFiles", icon.tree, "Show all files"),
+    toggle("showIgnored", icon.ignored, "Show ignored files"),
     toggle("follow", icon.follow, "Follow latest edit"),
     toggle("hideViewed", icon.eyeOff, "Hide viewed files"),
     toggle("group", icon.group, "Group by folder"),
@@ -148,7 +149,9 @@ export function sidebar(actions: SidebarActions) {
       // Follow and viewed are about the working tree; grouping and hiding don't apply to the tree.
       t.b.hidden = historyMode
         ? !(t.key === "allFiles" || (t.key === "group" && !state.prefs.allFiles))
-        : state.prefs.allFiles && (t.key === "group" || t.key === "hideViewed");
+        : t.key === "showIgnored"
+          ? !state.prefs.allFiles
+          : state.prefs.allFiles && (t.key === "group" || t.key === "hideViewed");
     }
     if (filter.value !== state.filter) filter.value = state.filter;
 

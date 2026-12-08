@@ -2,9 +2,11 @@ pub mod git;
 pub mod history;
 pub mod session;
 pub mod store;
+pub mod terminal;
 pub mod watch;
 
 use session::{Session, Snapshot};
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use store::{Recent, Store};
@@ -15,6 +17,9 @@ struct AppState {
     watcher: Mutex<Option<watch::Watcher>>,
     store: Store,
     launch_path: Option<String>,
+    /// Running shells by id (the terminal panel's tabs and splits).
+    terms: Arc<Mutex<HashMap<u32, terminal::Term>>>,
+    next_term: std::sync::atomic::AtomicU32,
 }
 
 type CmdResult<T> = Result<T, String>;
@@ -23,6 +28,7 @@ type CmdResult<T> = Result<T, String>;
 fn open_repo(app: AppHandle, state: State<AppState>, path: String) -> CmdResult<Snapshot> {
     // Drop the old watcher first so its thread can't emit for the previous repo.
     state.watcher.lock().unwrap().take();
+    close_terms(&state);
     let session = Session::open(&PathBuf::from(&path))?;
     let root = session.root.to_string_lossy().into_owned();
     state.store.touch_recent(&root, &session.name);
@@ -93,8 +99,8 @@ fn get_file_text(state: State<AppState>, path: String) -> CmdResult<Option<Strin
 }
 
 #[tauri::command]
-fn list_dir(state: State<AppState>, path: String) -> CmdResult<Vec<git::DirEntry>> {
-    with_session(&state, |s| git::list_dir(&s.repo()?, &path))
+fn list_dir(state: State<AppState>, path: String, show_ignored: bool) -> CmdResult<Vec<git::DirEntry>> {
+    with_session(&state, |s| git::list_dir(&s.repo()?, &path, show_ignored))
 }
 
 #[tauri::command]
@@ -256,6 +262,7 @@ fn launch_path(state: State<AppState>) -> Option<String> {
 
 #[tauri::command]
 fn close_repo(state: State<AppState>) {
+    close_terms(&state);
     state.watcher.lock().unwrap().take();
     state.session.lock().unwrap().take();
 }
@@ -263,6 +270,68 @@ fn close_repo(state: State<AppState>) {
 fn root_of(state: &State<AppState>) -> CmdResult<PathBuf> {
     let guard = state.session.lock().unwrap();
     guard.as_ref().map(|s| s.root.clone()).ok_or_else(|| "No repository open".into())
+}
+
+#[derive(Clone, serde::Serialize)]
+struct TermData {
+    id: u32,
+    data: String,
+}
+
+/// Ends every shell (switching or closing the repository). Dropped outside the lock, since
+/// ending one runs its exit handler, which takes the lock too.
+fn close_terms(state: &State<AppState>) {
+    let all = std::mem::take(&mut *state.terms.lock().unwrap());
+    drop(all);
+}
+
+/// Starts another shell in the repository folder; returns its id, which tags its
+/// `term:data` output and `term:exit`.
+#[tauri::command]
+fn term_open(app: AppHandle, state: State<AppState>, cols: u16, rows: u16) -> CmdResult<u32> {
+    let root = root_of(&state)?;
+    let id = state.next_term.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let (out, end) = (app.clone(), app.clone());
+    let terms = state.terms.clone();
+    let t = terminal::Term::spawn(
+        id,
+        &root,
+        cols,
+        rows,
+        move |data| {
+            let _ = out.emit("term:data", TermData { id, data });
+        },
+        move || {
+            let gone = terms.lock().unwrap().remove(&id);
+            drop(gone);
+            let _ = end.emit("term:exit", id);
+        },
+    )?;
+    state.terms.lock().unwrap().insert(id, t);
+    Ok(id)
+}
+
+#[tauri::command]
+fn term_write(state: State<AppState>, id: u32, data: String) -> CmdResult<()> {
+    match state.terms.lock().unwrap().get_mut(&id) {
+        Some(t) => t.write(&data),
+        None => Ok(()),
+    }
+}
+
+#[tauri::command]
+fn term_resize(state: State<AppState>, id: u32, cols: u16, rows: u16) -> CmdResult<()> {
+    match state.terms.lock().unwrap().get(&id) {
+        Some(t) => t.resize(cols, rows),
+        None => Ok(()),
+    }
+}
+
+/// Ends one shell (its terminal was closed).
+#[tauri::command]
+fn term_close(state: State<AppState>, id: u32) {
+    let gone = state.terms.lock().unwrap().remove(&id);
+    drop(gone);
 }
 
 /// `morphe <path>`: the first non-flag argument, resolved against the current directory.
@@ -284,6 +353,8 @@ pub fn run() {
                 watcher: Mutex::new(None),
                 store: Store::new(dir),
                 launch_path: cli_path(),
+                terms: Arc::new(Mutex::new(HashMap::new())),
+                next_term: std::sync::atomic::AtomicU32::new(1),
             });
             Ok(())
         })
@@ -307,7 +378,11 @@ pub fn run() {
             get_commit_file_text,
             set_scan_options,
             open_in_editor,
-            list_commit_dir
+            list_commit_dir,
+            term_open,
+            term_write,
+            term_resize,
+            term_close
         ])
         .run(tauri::generate_context!())
         .expect("error while running Morphe");

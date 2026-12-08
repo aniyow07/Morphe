@@ -1845,6 +1845,24 @@ kbd {
 .tfile {
   color: var(--text-muted);
 }
+/* Gitignored entries: present but out of git's view, so they recede. */
+.trow.is-ignored .tn,
+.trow.is-ignored .fi {
+  opacity: 0.5;
+}
+.trow.is-ignored .tn {
+  font-style: italic;
+}
+.tign {
+  flex: none;
+  font-size: var(--fs-11);
+  letter-spacing: 0.02em;
+  color: var(--text-faint);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--r-badge);
+  padding: 0 var(--s-4);
+  line-height: 14px;
+}
 .tfile .st {
   margin-left: 4px;
 }
@@ -2536,4 +2554,194 @@ kbd {
 .split-handle.dragging::after {
   inset: 0 3px;
   background: var(--accent);
+}
+
+/* ---------- terminal ---------- */
+
+/* Shares the sidebar's surface, so it reads as part of the app's frame rather than a pasted-in window. */
+.term {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-sidebar);
+  border-top: 1px solid var(--border);
+}
+.term-grip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  cursor: row-resize;
+  z-index: 3;
+}
+.term-grip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.term-grip:hover,
+.term-grip.dragging,
+.term-grip:focus-visible {
+  background: var(--accent);
+  box-shadow: none;
+}
+.term-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  height: 32px;
+  padding: 0 var(--s-6) 0 var(--s-12);
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+.term-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  min-width: 0;
+  white-space: nowrap;
+}
+.term-title svg {
+  flex: none;
+  color: var(--accent-text);
+}
+.term-where {
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.term-sp {
+  flex: 1;
+}
+.term-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.term-stage {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.term-group {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.term-pane {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: var(--s-2) 0 var(--s-4) var(--s-12);
+}
+/* With panes split, a hairline of accent marks the one that has the keyboard. */
+.term-pane.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+.term-pane .xterm {
+  height: 100%;
+}
+.term-pane .xterm-viewport {
+  background: transparent !important;
+}
+.term-split {
+  position: relative;
+  flex: none;
+  width: 1px;
+  background: var(--border);
+  cursor: col-resize;
+}
+.term-split::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
+.term-split:hover,
+.term-split.dragging {
+  background: var(--accent);
+}
+.term-list {
+  flex: none;
+  width: 172px;
+  overflow-y: auto;
+  padding: var(--s-2) var(--s-6) var(--s-6);
+  border-left: 1px solid var(--border);
+}
+.term-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  height: 26px;
+  padding: 0 var(--s-2) 0 var(--s-6);
+  border-radius: var(--r-control);
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: default;
+}
+.term-row:hover {
+  background: var(--surface-hover);
+}
+.term-row.is-sel {
+  background: var(--surface-active);
+  color: var(--text);
+}
+.term-branch {
+  flex: none;
+  width: 8px;
+  font-family: var(--font-code);
+  color: var(--text-faint);
+}
+.term-ic {
+  display: flex;
+  color: var(--text-faint);
+}
+.term-row.is-sel .term-ic {
+  color: var(--accent-text);
+}
+.term-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.term-kill {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-control);
+  color: var(--text-faint);
+  visibility: hidden;
+}
+.term-row:hover .term-kill,
+.term-row.is-sel .term-kill {
+  visibility: visible;
+}
+.term-kill:hover {
+  background: var(--surface-hover);
+  color: var(--st-d);
+}
+.term-rename {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-badge);
+  padding: 0 var(--s-4);
+  outline: none;
 }

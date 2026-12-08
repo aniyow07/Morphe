@@ -64,6 +64,8 @@ export interface Change {
 export interface DirEntry {
   name: string;
   dir: boolean;
+  /** Matched by .gitignore (only listed when ignored files are shown). */
+  ignored?: boolean;
 }
 
 export interface Branch {
@@ -105,7 +107,7 @@ export const api = {
   recentRepos: () => invoke<Recent[]>("recent_repos"),
   forgetRecent: (path: string) => invoke<void>("forget_recent", { path }),
   launchPath: () => invoke<string | null>("launch_path"),
-  listDir: (path: string) => invoke<DirEntry[]>("list_dir", { path }),
+  listDir: (path: string, showIgnored: boolean) => invoke<DirEntry[]>("list_dir", { path, showIgnored }),
   /** A folder of the repository as of a commit. */
   listCommitDir: (id: string, path: string) => invoke<DirEntry[]>("list_commit_dir", { id, path }),
   listBranches: () => invoke<Branch[]>("list_branches"),
@@ -114,6 +116,11 @@ export const api = {
   openInEditor: (path: string, line: number | null, editor: string) => invoke<void>("open_in_editor", { path, line, editor }),
   listCommits: (branch: string | null, skip: number, limit: number) => invoke<CommitInfo[]>("list_commits", { branch, skip, limit }),
   openCommit: (id: string) => invoke<CommitChanges>("open_commit", { id }),
+  /** Start another shell in the repository folder; returns its id. */
+  termOpen: (cols: number, rows: number) => invoke<number>("term_open", { cols, rows }),
+  termWrite: (id: number, data: string) => invoke<void>("term_write", { id, data }),
+  termResize: (id: number, cols: number, rows: number) => invoke<void>("term_resize", { id, cols, rows }),
+  termClose: (id: number) => invoke<void>("term_close", { id }),
 };
 
 /** Reads that work against the working tree, or against a commit when `commit` is set. */
@@ -127,6 +134,9 @@ export const source = {
 };
 
 export const events = {
+  onTermData: (cb: (id: number, data: string) => void): Promise<UnlistenFn> =>
+    listen<{ id: number; data: string }>("term:data", (e) => cb(e.payload.id, e.payload.data)),
+  onTermExit: (cb: (id: number) => void): Promise<UnlistenFn> => listen<number>("term:exit", (e) => cb(e.payload)),
   onChanged: (cb: (c: Change) => void): Promise<UnlistenFn> => listen<Change>("repo:changed", (e) => cb(e.payload)),
   onBranch: (cb: (b: string) => void): Promise<UnlistenFn> => listen<string>("repo:branch", (e) => cb(e.payload)),
   onGone: (cb: (root: string) => void): Promise<UnlistenFn> => listen<string>("repo:gone", (e) => cb(e.payload)),

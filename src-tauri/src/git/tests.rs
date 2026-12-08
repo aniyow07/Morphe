@@ -316,10 +316,16 @@ fn list_dir_skips_ignored_but_keeps_tracked() {
     f.write("build/out.o", "x");
     f.write("debug.log", "x");
     f.write("Zeta.txt", "z");
-    let names: Vec<(String, bool)> = list_dir(&f.repo, "").unwrap().into_iter().map(|e| (e.name, e.dir)).collect();
+    let names: Vec<(String, bool)> = list_dir(&f.repo, "", false).unwrap().into_iter().map(|e| (e.name, e.dir)).collect();
     let expect = [("src", true), (".gitignore", false), ("keep.log", false), ("Zeta.txt", false)];
     assert_eq!(names, expect.map(|(n, d)| (n.to_string(), d)));
-    assert_eq!(list_dir(&f.repo, "src").unwrap(), [DirEntry { name: "main.rs".into(), dir: false }]);
+    assert_eq!(list_dir(&f.repo, "src", false).unwrap(), [DirEntry { name: "main.rs".into(), dir: false, ignored: false }]);
+
+    // Shown on request, marked as ignored; a tracked file stays unmarked.
+    let all: Vec<(String, bool)> = list_dir(&f.repo, "", true).unwrap().into_iter().map(|e| (e.name, e.ignored)).collect();
+    let expect = [("build", true), ("src", false), (".gitignore", false), ("debug.log", true), ("keep.log", false), ("Zeta.txt", false)];
+    assert_eq!(all, expect.map(|(n, i)| (n.to_string(), i)));
+    assert_eq!(list_dir(&f.repo, "build", true).unwrap(), [DirEntry { name: "out.o".into(), dir: false, ignored: true }]);
 }
 
 #[test]
