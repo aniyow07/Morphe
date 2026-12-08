@@ -1,10 +1,24 @@
-<img src="src-tauri/icons/128x128@2x.png" width="80" height="80" alt="">
+<div align="center">
+
+<img src="src-tauri/icons/128x128@2x.png" width="96" height="96" alt="Morphe icon">
 
 # Morphe
 
-Morphe shows the diff between your working tree and `HEAD`, and updates it every time a file is saved. It's read-only: it never stages, commits or writes to the repository. It's meant to sit next to your editor, or next to a coding agent, so you can see each edit as it happens.
+A live, read-only diff viewer for your git working tree.
 
-Built with Tauri 2, Rust and libgit2, and plain TypeScript. Runs on Windows, macOS and Linux.
+[![Latest release](https://img.shields.io/github/v/release/aniyow07/Morphe?label=release&color=8f8df4)](https://github.com/aniyow07/Morphe/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/aniyow07/Morphe/total?color=8f8df4)](https://github.com/aniyow07/Morphe/releases)
+![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-555)
+![Built with Tauri 2](https://img.shields.io/badge/Tauri-2-555?logo=tauri)
+![Rust](https://img.shields.io/badge/Rust-libgit2-555?logo=rust)
+
+[Download for Windows](https://github.com/aniyow07/Morphe/releases/latest) · [Features](#features) · [Building](#building) · [How it works](#how-it-works)
+
+</div>
+
+---
+
+Morphe shows the diff between your working tree and `HEAD`, and updates it every time a file is saved. It never stages, commits or writes to the repository. Keep it open next to your editor, or next to a coding agent, to see each edit as it happens.
 
 ## Features
 
@@ -36,7 +50,9 @@ Built with Tauri 2, Rust and libgit2, and plain TypeScript. Runs on Windows, mac
 
 ## Install
 
-There are no prebuilt releases yet. Build it (see below), then run the installer from `src-tauri/target/release/bundle/` (`.exe` or `.msi` on Windows, `.dmg` on macOS, `.deb` or `.AppImage` on Linux).
+**Windows:** download `Morphe_x.y.z_x64-setup.exe` (or the `.msi`) from the [latest release](https://github.com/aniyow07/Morphe/releases/latest) and run it. The installer isn't code-signed yet, so SmartScreen may ask you to confirm: choose **More info**, then **Run anyway**.
+
+**macOS and Linux:** no prebuilt packages yet. [Build from source](#building); `npm run tauri build` produces a `.dmg`, or a `.deb` and `.AppImage`.
 
 Open a repository from the start screen, or pass a path: `morphe C:\path\to\repo`. Any folder inside a repository works.
 
