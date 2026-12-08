@@ -98,6 +98,7 @@ const KEYS: [string, string][] = [
   ["?", "This list"],
   [`${modKey}+F`, "Find in the open file (Enter / Shift+Enter for next / previous)"],
   [`${modKey}+,`, "Settings"],
+  ["Ctrl+`", "Show or hide the terminal"],
   ["Esc", "Close a menu or this sheet"],
 ];
 

@@ -2555,3 +2555,82 @@ kbd {
   inset: 0 3px;
   background: var(--accent);
 }
+
+/* ---------- terminal ---------- */
+
+/* Shares the sidebar's surface, so it reads as part of the app's frame rather than a pasted-in window. */
+.term {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-sidebar);
+  border-top: 1px solid var(--border);
+}
+.term-grip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 1px;
+  cursor: row-resize;
+  z-index: 3;
+}
+.term-grip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.term-grip:hover,
+.term-grip.dragging,
+.term-grip:focus-visible {
+  background: var(--accent);
+  box-shadow: none;
+}
+.term-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  height: 32px;
+  padding: 0 var(--s-6) 0 var(--s-12);
+  font-size: var(--fs-12);
+  color: var(--text-muted);
+}
+.term-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  min-width: 0;
+  white-space: nowrap;
+}
+.term-title svg {
+  flex: none;
+  color: var(--accent-text);
+}
+.term-where {
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.term-note {
+  color: var(--st-m);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.term-sp {
+  flex: 1;
+}
+.term-host {
+  flex: 1;
+  min-height: 0;
+  padding: 0 0 var(--s-4) var(--s-12);
+}
+.term-host .xterm {
+  height: 100%;
+}
+.term-host .xterm-viewport {
+  background: transparent !important;
+}

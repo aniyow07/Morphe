@@ -43,6 +43,8 @@ export const icon = {
   eyeOff: svg('<path d="M2 8s2.2-4.5 6-4.5S14 8 14 8s-2.2 4.5-6 4.5S2 8 2 8z"/><circle cx="8" cy="8" r="1.75"/><path d="M2.5 13.5l11-11"/>', 14),
   gear: svg('<path d="M2.5 4.5h6M11.5 4.5h2M2.5 11.5h2M7.5 11.5h6"/><circle cx="10" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/>', 14),
   ignored: svg('<path d="M4 1.75h5.25L12.5 5v9.25H4z" stroke-dasharray="2 1.6"/><path d="M9 1.75V5.25h3.5"/>', 14),
+  terminal: svg('<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="1.5"/><path d="M4.5 6l2 2-2 2M8.5 10.5h3"/>', 14),
+  restart: svg('<path d="M13 8a5 5 0 1 1-1.5-3.55"/><path d="M13 2.5v2.5h-2.5"/>', 14),
   tree: svg('<path d="M3 2.5v9.5h3.5M3 6.5h3.5"/><rect x="7.5" y="4.5" width="6" height="4" rx="1"/><rect x="7.5" y="10" width="6" height="4" rx="1"/>', 14),
   group: svg('<path d="M2.5 3.5h5M5 6.5h8.5M5 9.5h8.5M2.5 12.5h5M2.5 3.5v9"/>', 14),
   wrap: svg('<path d="M2.5 4h11M2.5 8h9a2 2 0 010 4H8.5M2.5 12h3M10 10.5L8.5 12l1.5 1.5"/>', 14),

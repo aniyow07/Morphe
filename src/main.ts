@@ -11,6 +11,7 @@ import { h, modKey } from "./dom";
 import { afterRender, changed, savePrefs, state, subscribe, treeMode, viewState, visibleFiles, type Mode, type Prefs } from "./state";
 import { stepCommit } from "./ui/history";
 import { invalidate, resetTree, reveal } from "./ui/tree";
+import { terminalPanel } from "./ui/terminal";
 import { diffView } from "./ui/diffview";
 import { palette, type Command } from "./ui/palette";
 import { settings } from "./ui/settings";
@@ -347,6 +348,7 @@ const workspace = h("main", { class: "workspace" }, sb.el, divider, dv.el);
 const wl = welcome(openRepo, pickFolder);
 const gone = goneState(pickFolder, () => openRepo(state.root));
 const prefsSheet = settings({ refreshDiff: () => dv.refresh() });
+const term = terminalPanel();
 
 /** Everything the command palette offers right now. */
 function commands(): Command[] {
@@ -375,6 +377,7 @@ function commands(): Command[] {
     repo && { label: onOff(p.group, "group by folder"), run: () => togglePref("group") },
     repo && { label: state.mode === "changes" ? "Go to History" : "Go to Changes", run: () => setMode(state.mode === "changes" ? "history" : "changes") },
     repo && { label: "Filter files", kbd: "/", run: () => sb.focusFilter() },
+    repo && { label: term.isOpen ? "Hide terminal" : "Show terminal", kbd: "Ctrl+`", run: () => term.toggle() },
     { label: "Larger diff text", kbd: `${modKey}+=`, run: () => zoom(1) },
     { label: "Smaller diff text", kbd: `${modKey}+-`, run: () => zoom(-1) },
     { label: "Switch between light and dark", run: () => (toggleLightDark(), changed()) },
@@ -395,7 +398,7 @@ function showBranches() {
   }
   setTimeout(() => sb.openBranches());
 }
-app.append(titlebar(goWelcome, prefsSheet.open, showBranches), workspace, wl.el, gone.el, pal.el, prefsSheet.el, toastEl);
+app.append(titlebar(goWelcome, prefsSheet.open, showBranches), workspace, term.el, wl.el, gone.el, pal.el, prefsSheet.el, toastEl);
 tooltips();
 
 subscribe(() => {
@@ -436,6 +439,13 @@ divider.addEventListener("keydown", (e) => {
 
 document.addEventListener("keydown", (e) => {
   if (pal.isOpen || prefsSheet.isOpen) return;
+  if (e.ctrlKey && !e.altKey && !e.metaKey && e.code === "Backquote") {
+    e.preventDefault();
+    if (state.screen === "repo") term.toggle();
+    return;
+  }
+  // Keys typed in the terminal belong to the shell.
+  if ((e.target as HTMLElement).closest?.(".term")) return;
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && e.key === ",") {
     e.preventDefault();
