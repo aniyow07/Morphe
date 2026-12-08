@@ -7,7 +7,6 @@
 A live, read-only diff viewer for your git working tree.
 
 [![Latest release](https://img.shields.io/github/v/release/aniyow07/Morphe?label=release&color=8f8df4)](https://github.com/aniyow07/Morphe/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/aniyow07/Morphe/total?color=8f8df4)](https://github.com/aniyow07/Morphe/releases)
 ![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-555)
 ![Built with Tauri 2](https://img.shields.io/badge/Tauri-2-555?logo=tauri)
 ![Rust](https://img.shields.io/badge/Rust-libgit2-555?logo=rust)
