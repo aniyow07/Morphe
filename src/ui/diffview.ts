@@ -70,7 +70,7 @@ export function diffView(actions: {
     "div",
     { class: "selbar", hidden: true, role: "toolbar", "aria-label": "Selected lines" },
     selLabel,
-    h("button", { class: "selbar-b primary", "data-act": "ref", "data-tip": "Copy a file and line reference to paste into Claude Code", "data-kbd": "C" }, "Copy reference"),
+    h("button", { class: "selbar-b primary", "data-act": "ref", "data-tip": "Copy a file and line reference to paste into your coding agent", "data-kbd": "C" }, "Copy reference"),
     h("button", { class: "selbar-b", "data-act": "code" }, "Copy code"),
     h("button", { class: "selbar-b", "data-act": "open" }, "Open in editor"),
     h("button", { class: "tgl", "data-act": "clear", "aria-label": "Clear selection", "data-tip": "Clear selection", "data-kbd": "Esc", html: icon.close }),

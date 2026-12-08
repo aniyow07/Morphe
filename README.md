@@ -18,7 +18,7 @@ A live, read-only diff viewer for your git working tree.
 
 ---
 
-Morphe shows the diff between your working tree and `HEAD`, and updates it every time a file is saved. It never stages, commits or writes to the repository. Keep it open next to your editor, or next to a coding agent, to see each edit as it happens.
+Morphe shows the diff between your working tree and `HEAD`, and updates it every time a file is saved. It never stages, commits or writes to the repository. Keep it open next to your editor or any coding agent (Claude Code, Codex, Cursor, Aider and others) to see each edit as it happens. It only watches files and git, so it works the same whoever makes the change.
 
 ## Features
 
