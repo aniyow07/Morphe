@@ -1,0 +1,5 @@
+.hero{text-align:center;padding:clamp(40px,7vw,96px) 0 0}
+h1{font-weight:800;font-size:clamp(44px,8vw,92px);line-height:.98;letter-spacing:-.045em;margin:0 auto;max-width:12ch;text-wrap:balance}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--muted);max-width:52ch;margin:22px auto 30px;text-wrap:balance}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.small{font-size:14px;color:var(--faint);margin-top:14px}

@@ -1,0 +1,3 @@
+@media(max-width:900px){.grid,.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.screen{grid-template-columns:minmax(0,1fr);height:auto}.term{height:210px;border-right:0;border-bottom:1px solid var(--wline)}.app{height:380px}}
+@media(max-width:600px){.grid,.steps{grid-template-columns:minmax(0,1fr)}.ab{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--wline)}.app{height:auto}.main{height:240px}.tb .st:nth-of-type(n+2){display:none}.cap{min-width:0}nav a.l.hide{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

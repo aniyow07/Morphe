@@ -1,0 +1,16 @@
+nav{display:flex;align-items:center;gap:8px;padding:18px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;margin-right:auto}
+.brand img{width:32px;height:32px}
+nav a.l{text-decoration:none;font-weight:500;font-size:15px;padding:10px 12px;border-radius:8px}
+nav a.l:hover{background:var(--soft)}
+
+.tgl{width:44px;height:44px;margin-left:4px;border-radius:10px;border:2px solid var(--edge);border-bottom-width:4px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.tgl:hover{background:var(--soft)}.tgl:active{transform:translateY(2px);border-bottom-width:2px}.tgl svg{width:18px;height:18px}
+.btn i.ph{font-size:20px}
+.ic i{font-size:24px}
+.tgl{position:relative;overflow:hidden}.tgl i{position:absolute;font-size:20px;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+.tgl .ph-moon{transform:translateY(0) rotate(0)}.tgl .ph-sun{transform:translateY(130%) rotate(-90deg);opacity:0}
+.dk .tgl .ph-moon{transform:translateY(-130%) rotate(90deg);opacity:0}.dk .tgl .ph-sun{transform:none;opacity:1}
+/* theme change: circular reveal where supported, colour cross-fade otherwise */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+.fade,.fade *{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease!important}

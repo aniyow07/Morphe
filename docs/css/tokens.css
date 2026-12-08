@@ -1,0 +1,16 @@
+/* VOICE: confident and playful, a dev tool that shows instead of tells.
+   IDEA: the page is a video player; the hero plays a real session of an agent editing while Morphe follows.
+   PICTURE: terminal and Morphe window side by side in one framed player with play, pause and a scrubber.
+   COLOUR and TYPE: the app's Paper theme in light, Forest in dark; Geist 800 for huge centered headlines, JetBrains Mono for code only.
+   LAYOUT: centered hero and section heads, keycap buttons and cards (thicker bottom edge), wide player, 3-up feature grid, steps, closing CTA. */
+:root{--ui:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+/* base light tokens (diff colours etc.) */
+:root{color-scheme:light;--bg:#FFFFFF;--soft:#F5F6F8;--ink:#16181D;--muted:#5A616D;--faint:#7A808B;--line:#DCE0E6;--edge:#C5CAD3;--acc:#5450D6;--accdk:#3A36A8;--onacc:#FFFFFF;
+--wbg:#F5F6F8;--wside:#ECEEF2;--wline:#DCE0E6;--wact:#DCE0F5;--wtext:#1C1F26;--wmut:#5A616D;--wfaint:#7A808B;--wacc:#5450D6;
+--addbg:#EAF6EE;--addg:#D7EEDF;--addw:#B4E0C4;--delbg:#FCEDED;--delg:#F6DADC;--delw:#F1BEC2;--hunkbg:#EEF0F8;--hunk:#5A5F99;
+--M:#97650F;--A:#22804C;--D:#BD3B3B;--kw:#5450D6;--str:#3F7A52;--num:#97650F}
+/* light: Paper, from the app's src/styles/tokens.css; page uses its surfaces, the demo window uses it exactly */
+:root{color-scheme:light;--bg:#ffffff;--soft:#f5f6f8;--onacc:#ffffff;--accdk:color-mix(in srgb,#5450d6 70%,#000);--kw:#5450d6;--ink:#1c1f26;--muted:#5a616d;--faint:#7a808b;--line:#dce0e6;--edge:#c5cad3;--acc:#5450d6;--wbg:#f5f6f8;--wside:#eceef2;--wline:#dce0e6;--wact:#dce0f5;--wtext:#1c1f26;--wmut:#5a616d;--wfaint:#7a808b;--wacc:#5450d6;--hunkbg:#eef0f8;--hunk:#5a5f99}
+/* dark: Forest, following the visitor's system setting (or the viewer's theme attribute) */
+:root[data-theme=dark]{color-scheme:dark;--bg:#131a17;--soft:#19221e;--onacc:#0f1512;--accdk:color-mix(in srgb,#b9a2f0 62%,#000);--kw:color-mix(in srgb,#b9a2f0 80%,#fff);--addbg:#18261F;--addg:#1D3127;--addw:#28533C;--delbg:#2A1B1F;--delg:#362227;--delw:#5C2E36;--M:#D7AB61;--A:#6FC79A;--D:#E88585;--str:#9CC9A8;--num:#D7AB61;--ink:#dbe5df;--muted:#95a69c;--faint:#8b9c92;--line:#212b26;--edge:#2e3a34;--acc:#b9a2f0;--wbg:#131a17;--wside:#0f1512;--wline:#212b26;--wact:#26332d;--wtext:#dbe5df;--wmut:#95a69c;--wfaint:#8b9c92;--wacc:#b9a2f0;--hunkbg:#18201d;--hunk:#a59cd0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131a17;--soft:#19221e;--onacc:#0f1512;--accdk:color-mix(in srgb,#b9a2f0 62%,#000);--kw:color-mix(in srgb,#b9a2f0 80%,#fff);--addbg:#18261F;--addg:#1D3127;--addw:#28533C;--delbg:#2A1B1F;--delg:#362227;--delw:#5C2E36;--M:#D7AB61;--A:#6FC79A;--D:#E88585;--str:#9CC9A8;--num:#D7AB61;--ink:#dbe5df;--muted:#95a69c;--faint:#8b9c92;--line:#212b26;--edge:#2e3a34;--acc:#b9a2f0;--wbg:#131a17;--wside:#0f1512;--wline:#212b26;--wact:#26332d;--wtext:#dbe5df;--wmut:#95a69c;--wfaint:#8b9c92;--wacc:#b9a2f0;--hunkbg:#18201d;--hunk:#a59cd0}}
