@@ -37,10 +37,12 @@ export interface Prefs {
   ignoreWs: boolean;
   /** Editor command for "Open in editor" ("code", "cursor", "zed"); "" is the OS default app. */
   editor: string;
+  /** Show who last changed a diff line when the pointer rests on it. */
+  blame: boolean;
 }
 
 const PREFS_KEY = "morphe.prefs";
-const defaults: Prefs = { follow: false, hideViewed: false, group: false, wrap: false, sidebarWidth: 300, mdPreview: false, split: false, theme: "system", allFiles: false, darkTheme: "graphite", lightTheme: "paper", codeSize: "m", tabWidth: 4, syntax: true, density: "default", motion: "system", reopenLast: false, showIgnored: false, termHeight: 260, ignoreWs: false, editor: "code", splitRatio: 0.5 };
+const defaults: Prefs = { follow: false, hideViewed: false, group: false, wrap: false, sidebarWidth: 300, mdPreview: false, split: false, theme: "system", allFiles: false, darkTheme: "graphite", lightTheme: "paper", codeSize: "m", tabWidth: 4, syntax: true, density: "default", motion: "system", reopenLast: false, showIgnored: false, termHeight: 260, ignoreWs: false, editor: "code", splitRatio: 0.5, blame: false };
 
 function loadPrefs(): Prefs {
   try {

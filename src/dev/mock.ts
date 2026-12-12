@@ -20,6 +20,13 @@ export async function installMock() {
           return structuredClone(fx.snapshot);
         case "get_diff":
           return fx.diffs[args.path] ?? null;
+        case "start_blame":
+          return null;
+        case "blame_line": {
+          const b = fx.blames?.[args.path];
+          const i = b?.lines[args.line - 1] ?? -1;
+          return i >= 0 ? b.commits[i] : null;
+        }
         case "get_lines":
           return lines(args.path).slice(args.start - 1, args.end);
         case "get_file_text":

@@ -146,6 +146,11 @@ impl Session {
         self.base_branch.is_some()
     }
 
+    /// The commit the diff's old side comes from: the merge base, or HEAD (None when unborn).
+    pub fn old_side(&self) -> Option<Oid> {
+        self.opts.base.or_else(|| self.repo().ok()?.head().ok()?.peel_to_commit().ok().map(|c| c.id()))
+    }
+
     /// Something under .git changed. Only HEAD or the index's entries affect the diff; tools
     /// rewrite the index's stat data constantly, and that alone needs no rescan.
     pub fn git_state_changed(&self) -> bool {

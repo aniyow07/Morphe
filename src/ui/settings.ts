@@ -46,6 +46,7 @@ const SEG: Partial<Record<keyof Prefs, { opts: Opt[]; display?: boolean; diff?: 
     diff: true,
   },
   wrap: { opts: onOff, diff: true },
+  blame: { opts: onOff },
   mdPreview: {
     opts: [
       { v: "false", label: "Diff" },
@@ -223,6 +224,7 @@ export function settings(hooks: { refreshDiff: () => void }) {
       row("Syntax highlighting", "Off shows plain text, which is a little faster on huge files.", seg("syntax", "Syntax highlighting")) +
       row("Layout", "Also on the button above each diff.", seg("split", "Layout")) +
       row("Wrap long lines", "Side by side always wraps.", seg("wrap", "Wrap long lines")) +
+      row("Blame on hover", "Rest the pointer on a line to see who last changed it, when, and the commit message.", seg("blame", "Blame on hover")) +
       row("Markdown files open as", "Switch any time with Diff / Preview above the file.", seg("mdPreview", "Markdown files open as"))
     );
   }
