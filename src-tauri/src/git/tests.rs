@@ -361,3 +361,14 @@ fn base_compares_against_merge_base() {
     paths.sort();
     assert_eq!(paths, vec!["a.txt", "c.txt"]);
 }
+
+#[test]
+fn text_at_reads_the_committed_version() {
+    let fx = Fixture::new();
+    fx.write("a.py", "\"\"\"doc\"\"\"\nx = 1\n");
+    fx.commit_all();
+    fx.write("a.py", "changed\n");
+    let head = fx.repo.head().unwrap().peel_to_commit().unwrap().id();
+    assert_eq!(text_at(&fx.repo, head, "a.py").unwrap().as_deref(), Some("\"\"\"doc\"\"\"\nx = 1\n"));
+    assert_eq!(text_at(&fx.repo, head, "missing.py").unwrap(), None);
+}

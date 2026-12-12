@@ -126,6 +126,24 @@ fn get_file_text(state: State<AppState>, path: String) -> CmdResult<Option<Strin
     git::file_text(&repo, &path).map_err(|e| e.message().to_string())
 }
 
+/// The old side of a diff as text, so syntax colouring sees the whole file and not one hunk:
+/// the parent of `commit` in History, else HEAD or the merge base. `path` is the old path
+/// (before a rename).
+#[tauri::command(async)]
+fn get_old_text(state: State<AppState>, path: String, commit: Option<String>) -> CmdResult<Option<String>> {
+    with_session(&state, |s| {
+        let repo = s.repo()?;
+        let old = match commit {
+            Some(id) => repo.find_commit(git2::Oid::from_str(&id)?)?.parent_ids().next(),
+            None => s.old_side(),
+        };
+        match old {
+            Some(old) => git::text_at(&repo, old, &path),
+            None => Ok(None),
+        }
+    })
+}
+
 #[tauri::command(async)]
 fn list_dir(state: State<AppState>, path: String, show_ignored: bool) -> CmdResult<Vec<git::DirEntry>> {
     with_session(&state, |s| git::list_dir(&s.repo()?, &path, show_ignored))
@@ -394,6 +412,7 @@ pub fn run() {
             blame_line,
             get_lines,
             get_file_text,
+            get_old_text,
             set_viewed,
             set_viewed_many,
             recent_repos,
