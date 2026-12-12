@@ -141,6 +141,8 @@ export const source = {
     commit ? invoke<FileDiff | null>("get_commit_diff", { id: commit, path }) : api.getDiff(path),
   lines: (path: string, start: number, end: number, commit: string | null) =>
     commit ? invoke<string[]>("get_commit_lines", { id: commit, path, start, end }) : api.getLines(path, start, end),
+  /** The diff's old side as text: the commit's parent, or HEAD / the merge base. */
+  oldText: (path: string, commit: string | null) => invoke<string | null>("get_old_text", { path, commit }),
   text: (path: string, commit: string | null) =>
     commit ? invoke<string | null>("get_commit_file_text", { id: commit, path }) : api.getFileText(path),
 };

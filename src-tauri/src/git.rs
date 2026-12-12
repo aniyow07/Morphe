@@ -426,6 +426,14 @@ pub fn file_text(repo: &Repository, path: &str) -> Result<Option<String>, git2::
     Ok(text_of(bytes))
 }
 
+/// `path` as of `commit`, as text; `None` when the commit lacks it, or it's binary or oversized.
+pub fn text_at(repo: &Repository, commit: Oid, path: &str) -> Result<Option<String>, git2::Error> {
+    let tree = repo.find_commit(commit)?.tree()?;
+    let Ok(entry) = tree.get_path(Path::new(path)) else { return Ok(None) };
+    let Ok(blob) = repo.find_blob(entry.id()) else { return Ok(None) };
+    Ok(text_of(blob.content().to_vec()))
+}
+
 /// File content as text; `None` for binary or oversized content.
 pub(crate) fn text_of(bytes: Vec<u8>) -> Option<String> {
     if bytes.len() as u64 > MAX_FILE_BYTES || bytes.iter().take(8000).any(|&b| b == 0) {
