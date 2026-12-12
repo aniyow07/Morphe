@@ -5,6 +5,7 @@
 // stable while files change underneath.
 import { source, type FileDiff, type FileEntry, type Hunk, type Line } from "../api";
 import { copyText, esc, fmt, h, icon, modKey, STATUS_LABEL } from "../dom";
+import { blameHover } from "./blame";
 import { fileIcon } from "../fileicons";
 import { highlightLines, loadLanguage, readyLanguage, type Seg } from "../highlight";
 import { isMarkdown, renderMarkdown } from "../markdown";
@@ -373,6 +374,10 @@ export function diffView(actions: {
   let current: { path: string; commit: string | null; diff: FileDiff | null; mode: "diff" | "preview"; plain: boolean } | null = null;
   let chunks: Chunk[] = [];
   let headerHtml = "";
+  // Blame covers the working tree's diff and unchanged files, not commits in History.
+  const blame = blameHover(scroller, () =>
+    current && current.mode === "diff" && !current.commit ? { path: current.path, plain: current.plain, blame: true } : null,
+  );
   let hl: { lang: string; sides: Map<number, { old: Seg[][]; neu: Seg[][]; oi: number[]; ni: number[] }> } | null = null;
 
   /** Fill every chunk within ~800px of the viewport. Rect-based rather than an
@@ -526,6 +531,7 @@ export function diffView(actions: {
     const keepTop = refresh && same ? scroller.scrollTop : 0;
     current = { path, commit, diff: same ? current!.diff : null, mode, plain };
     renderHeader();
+    blame.hide();
 
     // Only show the skeleton when loading is actually slow, and never on live refreshes.
     const skel = !same ? setTimeout(() => my === gen && renderSkeleton(), 120) : 0;
@@ -549,6 +555,7 @@ export function diffView(actions: {
       clearTimeout(skel);
       if (my !== gen) return;
       renderPlain(path, text);
+      blame.prefetch();
       if (anchor) restoreAnchor(anchor);
       else if (!same) scroller.scrollTop = 0;
       if (text != null && !readyLanguage(path) && text.length < 2_000_000) {
@@ -568,6 +575,7 @@ export function diffView(actions: {
     current.diff = diff;
     renderDiff(f, diff);
     renderHeader();
+    blame.prefetch();
     if (anchor) restoreAnchor(anchor);
     else if (!refresh || !same) scroller.scrollTop = 0;
 
@@ -950,3 +958,4 @@ function countLines(d: FileDiff) {
 }
 
 const num = (s?: string) => (s === undefined ? undefined : Number(s));
+

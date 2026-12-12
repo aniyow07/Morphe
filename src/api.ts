@@ -89,6 +89,14 @@ export interface CommitChanges {
   files: FileEntry[];
 }
 
+export interface BlameCommit {
+  id: string;
+  author: string;
+  /** Author time, seconds since the epoch. */
+  time: number;
+  summary: string;
+}
+
 export interface Recent {
   path: string;
   name: string;
@@ -99,6 +107,10 @@ export const api = {
   openRepo: (path: string) => invoke<Snapshot>("open_repo", { path }),
   closeRepo: () => invoke<void>("close_repo"),
   getDiff: (path: string) => invoke<FileDiff | null>("get_diff", { path }),
+  /** Start blaming the diff's old side (HEAD or the merge base) of `path` in the background. */
+  startBlame: (path: string) => invoke<void>("start_blame", { path }),
+  /** Who last changed old-side line `line`; resolves as soon as the blame reaches it. */
+  blameLine: (path: string, line: number) => invoke<BlameCommit | null>("blame_line", { path, line }),
   getLines: (path: string, start: number, end: number) => invoke<string[]>("get_lines", { path, start, end }),
   getFileText: (path: string) => invoke<string | null>("get_file_text", { path }),
   setViewed: (path: string, hash: string | null) => invoke<void>("set_viewed", { path, hash }),
