@@ -10,7 +10,14 @@ fn main() {
     let mut files = Vec::new();
     let mut diffs = serde_json::Map::new();
     let mut texts = serde_json::Map::new();
+    let mut blames = serde_json::Map::new();
+    let blames_cache = morphe_lib::blame::Cache::new();
+    let head = repo.head().ok().and_then(|h| h.peel_to_commit().ok()).map(|c| c.id());
     for s in scanned {
+        if let Some(head) = head {
+            let b = blames_cache.job(repo.workdir().unwrap(), &s.entry.path, head).wait().unwrap_or_default();
+            blames.insert(s.entry.path.clone(), serde_json::to_value(b).unwrap());
+        }
         if let Ok(Some(t)) = git::file_text(&repo, &s.entry.path) {
             texts.insert(s.entry.path.clone(), t.into());
         }
@@ -63,6 +70,7 @@ fn main() {
         "snapshot": { "root": root, "name": name, "branch": git::branch_name(&repo), "files": files, "viewed": {} },
         "diffs": diffs,
         "texts": texts,
+        "blames": blames,
         "branches": branches,
         "commits": commits,
         "opened": opened,

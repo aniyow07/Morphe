@@ -5,6 +5,7 @@
 // stable while files change underneath.
 import { source, type FileDiff, type FileEntry, type Hunk, type Line } from "../api";
 import { copyText, esc, fmt, h, icon, modKey, STATUS_LABEL } from "../dom";
+import { blameHover } from "./blame";
 import { fileIcon } from "../fileicons";
 import { highlightLines, loadLanguage, readyLanguage, type Seg } from "../highlight";
 import { isMarkdown, renderMarkdown } from "../markdown";
@@ -373,7 +374,14 @@ export function diffView(actions: {
   let current: { path: string; commit: string | null; diff: FileDiff | null; mode: "diff" | "preview"; plain: boolean } | null = null;
   let chunks: Chunk[] = [];
   let headerHtml = "";
+  // Blame covers the working tree's diff and unchanged files, not commits in History.
+  const blame = blameHover(scroller, () =>
+    current && current.mode === "diff" && !current.commit ? { path: current.path, plain: current.plain, blame: true } : null,
+  );
   let hl: { lang: string; sides: Map<number, { old: Seg[][]; neu: Seg[][]; oi: number[]; ni: number[] }> } | null = null;
+  /** Both sides of the open file highlighted whole, so a hunk that starts inside a docstring
+   *  or block comment is coloured right. Lines are used only where their text still matches. */
+  let full: { key: string; lang: string; old: Side | null; neu: Side | null } | null = null;
 
   /** Fill every chunk within ~800px of the viewport. Rect-based rather than an
    *  IntersectionObserver so it also works while the window is hidden. */
@@ -526,6 +534,7 @@ export function diffView(actions: {
     const keepTop = refresh && same ? scroller.scrollTop : 0;
     current = { path, commit, diff: same ? current!.diff : null, mode, plain };
     renderHeader();
+    blame.hide();
 
     // Only show the skeleton when loading is actually slow, and never on live refreshes.
     const skel = !same ? setTimeout(() => my === gen && renderSkeleton(), 120) : 0;
@@ -549,6 +558,7 @@ export function diffView(actions: {
       clearTimeout(skel);
       if (my !== gen) return;
       renderPlain(path, text);
+      blame.prefetch();
       if (anchor) restoreAnchor(anchor);
       else if (!same) scroller.scrollTop = 0;
       if (text != null && !readyLanguage(path) && text.length < 2_000_000) {
@@ -568,6 +578,7 @@ export function diffView(actions: {
     current.diff = diff;
     renderDiff(f, diff);
     renderHeader();
+    blame.prefetch();
     if (anchor) restoreAnchor(anchor);
     else if (!refresh || !same) scroller.scrollTop = 0;
 
@@ -580,6 +591,39 @@ export function diffView(actions: {
         if (a) restoreAnchor(a);
       }
     }
+    if (diff?.kind === "text" && diff.hunks.length && countLines(diff) <= HIGHLIGHT_MAX_LINES && (await loadFull(f, commit, my))) {
+      const a = captureAnchor();
+      renderDiff(f, diff);
+      renderHeader();
+      if (a) restoreAnchor(a);
+    }
+  }
+
+  const fullKey = (path: string) => `${shownCommit() ?? ""}:${path}`;
+
+  /** Highlight both whole sides of `f` in the background. True when that changed anything. */
+  async function loadFull(f: FileEntry, commit: string | null, my: number): Promise<boolean> {
+    const lang = readyLanguage(f.path);
+    if (!lang) return false;
+    const [oldText, newText] = await Promise.all([
+      f.status === "A" || f.status === "U" ? null : source.oldText(f.oldPath ?? f.path, commit).catch(() => null),
+      f.status === "D" ? null : source.text(f.path, commit).catch(() => null),
+    ]);
+    if (my !== gen) return false;
+    const prev = full?.key === fullKey(f.path) && full.lang === lang ? full : null;
+    const side = (text: string | null, was: Side | null | undefined): Side | null => {
+      if (text == null) return null;
+      if (was && was.text === text) return was;
+      const lines = text.split("\n").map((l) => (l.endsWith("\r") ? l.slice(0, -1) : l));
+      return lines.length > FULL_MAX_LINES ? null : { text, lines, segs: highlightLines(lines, lang) };
+    };
+    const old = side(oldText, prev?.old);
+    await new Promise((r) => setTimeout(r)); // let a frame through between the two sides
+    if (my !== gen) return false;
+    const neu = side(newText, prev?.neu);
+    if (prev && prev.old === old && prev.neu === neu) return false;
+    full = old || neu ? { key: fullKey(f.path), lang, old, neu } : null;
+    return !!full;
   }
 
   function resetBody() {
@@ -655,6 +699,7 @@ export function diffView(actions: {
     const total = countLines(diff);
     const lang = total <= HIGHLIGHT_MAX_LINES ? readyLanguage(f.path) : null;
     hl = lang ? { lang, sides: new Map() } : null;
+    if (full && (full.key !== fullKey(f.path) || full.lang !== lang)) full = null;
     const body = h("div", { class: "diff", role: "table", "aria-label": `Diff of ${f.path}` });
     const split = state.prefs.split;
     // Split view always wraps, so its rows can't use exact placeholder heights.
@@ -749,7 +794,9 @@ export function diffView(actions: {
     const texts = await source.lines(current.path, start, end, current.commit).catch(() => null);
     if (my !== gen || !texts || !gap.isConnected) return;
     const lines: Line[] = texts.map((t, i) => ({ k: " ", n: start + i, o: start + i + delta, t }));
-    const segs = hl && lines.length <= HIGHLIGHT_MAX_LINES ? highlightLines(texts, hl.lang) : null;
+    const segs = full?.neu
+      ? lines.map((l) => fullSeg(full!.neu, l.n, l.t) ?? [])
+      : hl && lines.length <= HIGHLIGHT_MAX_LINES ? highlightLines(texts, hl.lang) : null;
     const rows: Row[] = lines.map((l) => (state.prefs.split ? { a: l, b: l } : { a: l }));
     const frag = document.createDocumentFragment();
     for (let off = 0; off < rows.length; off += CHUNK) {
@@ -770,6 +817,8 @@ export function diffView(actions: {
     const seg = (l: Line | undefined, j: number | undefined, i: number): Seg[] | null => {
       if (!l) return null;
       if (c.segs) return c.segs[i];
+      const whole = full && fullSeg(l.k === "-" ? full.old : full.neu, l.k === "-" ? l.o : l.n, l.t);
+      if (whole) return whole;
       if (!side || j === undefined) return null;
       const idx = l.k === "-" ? side.oi[j] : side.ni[j];
       return idx < 0 ? null : ((l.k === "-" ? side.old : side.neu)[idx] ?? null);
@@ -950,3 +999,19 @@ function countLines(d: FileDiff) {
 }
 
 const num = (s?: string) => (s === undefined ? undefined : Number(s));
+
+/** Files up to this many lines get whole-file highlighting (pandas' frame.py is ~20k). */
+const FULL_MAX_LINES = 30_000;
+
+/** One side of a file, highlighted whole. */
+interface Side {
+  text: string;
+  lines: string[];
+  segs: Seg[][];
+}
+
+/** The whole-file segments for line `no`, if that line still reads `text`. */
+function fullSeg(side: Side | null | undefined, no: number | undefined, text: string): Seg[] | null {
+  if (!side || no === undefined || side.lines[no - 1] !== text) return null;
+  return side.segs[no - 1] ?? null;
+}

@@ -1,3 +1,4 @@
+pub mod blame;
 pub mod git;
 pub mod history;
 pub mod session;
@@ -20,15 +21,19 @@ struct AppState {
     /// Running shells by id (the terminal panel's tabs and splits).
     terms: Arc<Mutex<HashMap<u32, terminal::Term>>>,
     next_term: std::sync::atomic::AtomicU32,
+    blame: Arc<blame::Cache>,
 }
 
 type CmdResult<T> = Result<T, String>;
 
-#[tauri::command]
+// Commands that scan or wait on the session lock run off the main thread (`async`), so a
+// slow first scan of a large repository, or a rescan holding the lock, never freezes the window.
+#[tauri::command(async)]
 fn open_repo(app: AppHandle, state: State<AppState>, path: String) -> CmdResult<Snapshot> {
     // Drop the old watcher first so its thread can't emit for the previous repo.
     state.watcher.lock().unwrap().take();
     close_terms(&state);
+    state.blame.clear();
     let session = Session::open(&PathBuf::from(&path))?;
     let root = session.root.to_string_lossy().into_owned();
     state.store.touch_recent(&root, &session.name);
@@ -78,19 +83,42 @@ fn on_batch(app: &AppHandle, shared: &Mutex<Option<Session>>, batch: watch::Batc
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_diff(state: State<AppState>, path: String) -> CmdResult<Option<git::FileDiff>> {
     let guard = state.session.lock().unwrap();
     Ok(guard.as_ref().and_then(|s| s.diff(&path)).map(|d| (*d).clone()))
 }
 
+/// The blame job for `path` as of the diff's old side (HEAD or the merge base), if any.
+fn blame_job(state: &State<AppState>, path: &str) -> CmdResult<Option<Arc<blame::Job>>> {
+    let guard = state.session.lock().unwrap();
+    let s = guard.as_ref().ok_or("No repository open")?;
+    Ok(s.old_side().map(|commit| state.blame.job(&s.root, path, commit)))
+}
+
+/// Start blaming `path` in the background, so hovering a line later answers quickly.
+#[tauri::command(async)]
+fn start_blame(state: State<AppState>, path: String) -> CmdResult<()> {
+    blame_job(&state, &path).map(|_| ())
+}
+
+/// Who last changed old-side line `line` of `path`, as soon as the running blame reaches it.
+/// Waits off the main thread, without holding the session lock.
 #[tauri::command]
+async fn blame_line(state: State<'_, AppState>, path: String, line: u32) -> CmdResult<Option<blame::BlameCommit>> {
+    let Some(job) = blame_job(&state, &path)? else { return Ok(None) };
+    tauri::async_runtime::spawn_blocking(move || job.line(line as usize))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command(async)]
 fn get_lines(state: State<AppState>, path: String, start: u32, end: u32) -> CmdResult<Vec<String>> {
     let root = root_of(&state)?;
     git::read_lines(&root, &path, start, end).map_err(|e| e.to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_file_text(state: State<AppState>, path: String) -> CmdResult<Option<String>> {
     let guard = state.session.lock().unwrap();
     let session = guard.as_ref().ok_or("No repository open")?;
@@ -98,17 +126,35 @@ fn get_file_text(state: State<AppState>, path: String) -> CmdResult<Option<Strin
     git::file_text(&repo, &path).map_err(|e| e.message().to_string())
 }
 
-#[tauri::command]
+/// The old side of a diff as text, so syntax colouring sees the whole file and not one hunk:
+/// the parent of `commit` in History, else HEAD or the merge base. `path` is the old path
+/// (before a rename).
+#[tauri::command(async)]
+fn get_old_text(state: State<AppState>, path: String, commit: Option<String>) -> CmdResult<Option<String>> {
+    with_session(&state, |s| {
+        let repo = s.repo()?;
+        let old = match commit {
+            Some(id) => repo.find_commit(git2::Oid::from_str(&id)?)?.parent_ids().next(),
+            None => s.old_side(),
+        };
+        match old {
+            Some(old) => git::text_at(&repo, old, &path),
+            None => Ok(None),
+        }
+    })
+}
+
+#[tauri::command(async)]
 fn list_dir(state: State<AppState>, path: String, show_ignored: bool) -> CmdResult<Vec<git::DirEntry>> {
     with_session(&state, |s| git::list_dir(&s.repo()?, &path, show_ignored))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn list_branches(state: State<AppState>) -> CmdResult<Vec<history::Branch>> {
     with_session(&state, |s| history::branches(&s.repo()?))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn list_commits(
     state: State<AppState>,
     branch: Option<String>,
@@ -118,12 +164,12 @@ fn list_commits(
     with_session(&state, |s| s.commits(branch.as_deref(), skip, limit.min(500)))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn open_commit(state: State<AppState>, id: String) -> CmdResult<history::CommitChanges> {
     with_session(&state, |s| Ok(s.commit(&id)?.0.changes.clone()))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_commit_diff(state: State<AppState>, id: String, path: String) -> CmdResult<Option<git::FileDiff>> {
     with_session(&state, |s| {
         let (c, repo) = s.commit(&id)?;
@@ -131,7 +177,7 @@ fn get_commit_diff(state: State<AppState>, id: String, path: String) -> CmdResul
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_commit_lines(state: State<AppState>, id: String, path: String, start: u32, end: u32) -> CmdResult<Vec<String>> {
     with_session(&state, |s| {
         let (c, repo) = s.commit(&id)?;
@@ -139,7 +185,7 @@ fn get_commit_lines(state: State<AppState>, id: String, path: String, start: u32
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn get_commit_file_text(state: State<AppState>, id: String, path: String) -> CmdResult<Option<String>> {
     with_session(&state, |s| {
         let (c, repo) = s.commit(&id)?;
@@ -147,12 +193,12 @@ fn get_commit_file_text(state: State<AppState>, id: String, path: String) -> Cmd
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn list_commit_dir(state: State<AppState>, id: String, path: String) -> CmdResult<Vec<git::DirEntry>> {
     with_session(&state, |s| history::list_tree_dir(&s.repo()?, &id, &path))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn set_scan_options(state: State<AppState>, ignore_whitespace: bool, base: Option<String>) -> CmdResult<Snapshot> {
     let mut guard = state.session.lock().unwrap();
     let session = guard.as_mut().ok_or("No repository open")?;
@@ -355,14 +401,18 @@ pub fn run() {
                 launch_path: cli_path(),
                 terms: Arc::new(Mutex::new(HashMap::new())),
                 next_term: std::sync::atomic::AtomicU32::new(1),
+                blame: Arc::new(blame::Cache::new()),
             });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             open_repo,
             get_diff,
+            start_blame,
+            blame_line,
             get_lines,
             get_file_text,
+            get_old_text,
             set_viewed,
             set_viewed_many,
             recent_repos,
